@@ -71,9 +71,11 @@ async function main() {
 
       if (classified.kind !== "macko-pdf-order") continue;
 
+      const seenCodes = new Set(); // одинаковый код в двух вложениях одного письма - не дублируем
       for (const attachment of parsed.attachments) {
         const code = extractCodeFromFilename(attachment.filename || "");
-        if (!code) continue;
+        if (!code || seenCodes.has(code)) continue;
+        seenCodes.add(code);
 
         const result = await processAttachment(parsed, code, attachment.filename);
         const record = {
